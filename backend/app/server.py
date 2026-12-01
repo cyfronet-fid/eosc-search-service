@@ -3,6 +3,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from opentelemetry.exporter.otlp.json.file import FileSpanExporter
+from opentelemetry.exporter.otlp.json.file._log_exporter import (
+    FileLogExporter,
+)
 from sentry_sdk.integrations.asgi import SentryAsgiMiddleware
 from starlette.middleware.cors import CORSMiddleware
 
@@ -11,7 +15,11 @@ from app.middlewares import LogRequestsMiddleware
 from app.routes import internal_api_router, web_api_router
 from app.sentry import ApiSentry, sentry_context
 from app.tasks import create_start_app_handler, create_stop_app_handler
+from app.telemetry import ApiLogs, ApiTraces, telemetry_context
 
+api_traces = ApiTraces(telemetry_context, FileSpanExporter())
+ApiLogs(telemetry_context, FileLogExporter()).start()
+api_traces.start()
 ApiSentry(sentry_context).start()
 
 
@@ -31,6 +39,7 @@ def get_app():
         description="EOSC Search Service",
         version="1.0.0-alpha1",
         lifespan=lifespan,
+        telemetry={"tracer_provider": api_traces.provider},
     )
     if sentry_context.enabled:
         app.add_middleware(SentryAsgiMiddleware)
