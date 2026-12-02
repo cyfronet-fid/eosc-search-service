@@ -29,7 +29,6 @@ from app.schemas.solr_response import (
 from app.settings import settings
 from app.solr.error_handling import SolrDocumentNotFoundError
 from app.solr.operations import get, search_advanced_dep, search_dep
-from app.utils.ig_related_services import extend_ig_with_related_services
 
 router = APIRouter()
 
@@ -56,7 +55,7 @@ async def search_post(
     sort: list[str] = Query(
         [], description="Solr sort", examples=["description asc", "name desc"]
     ),
-    rows: int = Query(10, description="Row count", gte=3, le=2000),
+    rows: int = Query(10, description="Row count", le=2000),
     cursor: str = Query("*", description="Cursor"),
     return_csv: bool = False,
     request: SearchRequest = Body(..., description="Request body"),
@@ -94,16 +93,6 @@ async def search_post(
         # Extend results with bundles
         if collection in [Collection.ALL_COLLECTION, Collection.BUNDLE]:
             await extend_results_with_bundles(client, res_json)
-        if collection in [Collection.ALL_COLLECTION, Collection.GUIDELINE]:
-            try:
-                new_docs = await extend_ig_with_related_services(
-                    client, res_json["response"]["docs"]
-                )
-                res_json["response"]["docs"] = new_docs
-            except (Exception,):  # pylint: disable=broad-except
-                logger.exception(
-                    "Exception happened during related services extension"
-                )
 
     collection = response.collection
     out = await create_output(request_session, res_json, collection, sort_ui)
@@ -134,7 +123,7 @@ async def search_post_advanced(
     sort: list[str] = Query(
         [], description="Solr sort", examples=["description asc", "name desc"]
     ),
-    rows: int = Query(10, description="Row count", gte=3, le=2000),
+    rows: int = Query(10, description="Row count", le=2000),
     cursor: str = Query("*", description="Cursor"),
     return_csv: bool = False,
     request: SearchRequest = Body(..., description="Request body"),

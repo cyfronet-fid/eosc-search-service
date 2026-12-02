@@ -64,6 +64,9 @@ export interface IResult {
   relatedSoftwareNumber?: number;
   relatedOrganisationTitles?: string[];
   pid?: string;
+  // A bundle's Marketplace service id and its id within that service
+  serviceId?: number;
+  iid?: number;
   funder?: string[];
   programmingLanguage?: string;
   relatedGuidelineUrl?: string;
@@ -80,8 +83,7 @@ export interface IResult {
   sqaUrl?: string;
   package?: string;
   creator_names?: string[];
-  creator_identifiers?: string;
-  creator_affiliations?: string[];
+  creators?: string;
   doi?: string;
   alternative_ids?: string[];
   tagline?: string;
@@ -97,6 +99,10 @@ export interface RelatedService {
   joined_categories: string[];
   type: string;
   logoUrl: string;
+}
+
+export interface IGuidelineRelatedServicesResponse {
+  related_services: Record<string, RelatedService[]>;
 }
 
 export interface ISecondaryTag {
