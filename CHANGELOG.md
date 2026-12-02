@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.45.0](https://github.com/cyfronet-fid/eosc-search-service/compare/v2.44.4...v2.45.0) (2026-12-02)
+
+
+### Features
+
+* [[#2044](https://github.com/cyfronet-fid/eosc-search-service/issues/2044)] replace Google Analytics with Matomo ([#2047](https://github.com/cyfronet-fid/eosc-search-service/issues/2047)) ([dcc4589](https://github.com/cyfronet-fid/eosc-search-service/commit/dcc4589e7a430b2e39ea0b39db07395668c61efa))
+* bump python to 3.14 ([#2033](https://github.com/cyfronet-fid/eosc-search-service/issues/2033)) ([1059e8d](https://github.com/cyfronet-fid/eosc-search-service/commit/1059e8d42ea78816766c7306b50b78a85206b52d))
+* **sentry:** tag backend events for one discovery hub project ([#2048](https://github.com/cyfronet-fid/eosc-search-service/issues/2048)) ([27031bf](https://github.com/cyfronet-fid/eosc-search-service/commit/27031bf3f532d4eba1cf05dcf414e884c3d9f246))
+
+
+### Bug Fixes
+
+* [[#1998](https://github.com/cyfronet-fid/eosc-search-service/issues/1998)] avoid catalogue api outage from blocking portal search results ([a516412](https://github.com/cyfronet-fid/eosc-search-service/commit/a516412808b10911545beaa35aef86bac65df474))
+* [[#2020](https://github.com/cyfronet-fid/eosc-search-service/issues/2020)] fix creator box - adapters and trainings ([45a1d1f](https://github.com/cyfronet-fid/eosc-search-service/commit/45a1d1f45bf1f251e43f9b9a312e0cc27f59a6d6))
+
 ## [2.44.4](https://github.com/cyfronet-fid/eosc-search-service/compare/v2.44.3...v2.44.4) (2026-10-21)
 
 
