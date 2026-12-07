@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.45.1](https://github.com/cyfronet-fid/eosc-search-service/compare/v2.45.0...v2.45.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* [[#2061](https://github.com/cyfronet-fid/eosc-search-service/issues/2061)] add missing training resource url on the detail page ([27aa7d8](https://github.com/cyfronet-fid/eosc-search-service/commit/27aa7d8417da84b1352e6e73b560a7437af5036e))
+
 ## [2.45.0](https://github.com/cyfronet-fid/eosc-search-service/compare/v2.44.4...v2.45.0) (2026-12-02)
 
 
