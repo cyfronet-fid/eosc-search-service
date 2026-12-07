@@ -442,6 +442,26 @@ h6 {
   }
 }
 
+.source-url {
+  display: flex;
+  padding: 12px 24px;
+  align-items: center;
+  gap: 9px;
+  align-self: stretch;
+  border-radius: 8px;
+  font-weight: 400;
+  font-size: 15px;
+  border: 1px solid #010E87;
+  color: #010E87;
+  background: #D9E4F9;
+  margin-bottom: 17px;
+
+  &:hover {
+    border: 1px solid #010E87;
+    background: #cbd7f1;
+  }
+}
+
 @media (max-width: 768px) {
   .ig-logo-container {
     padding: 20px;
