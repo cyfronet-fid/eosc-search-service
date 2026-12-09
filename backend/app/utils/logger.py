@@ -1,8 +1,6 @@
 # pylint: disable=missing-module-docstring
 import logging
-from logging.config import dictConfig
 
-from app.log_config import LogConfig
+from app.telemetry import ApiLogs
 
-dictConfig(LogConfig().dict())
-logger = logging.getLogger("ess")
+logger = logging.getLogger(ApiLogs.LOGGER_NAME)
