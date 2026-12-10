@@ -14,7 +14,11 @@ import { deserializeAll } from '@collections/filters-serializers/filters-seriali
 import { CustomRoute } from '@collections/services/custom-route.service';
 import { FiltersConfigsRepository } from '@collections/repositories/filters-configs.repository';
 import { DICTIONARY_TYPE_FOR_PIPE } from '../../dictionary/dictionaryType';
-import { translateDictionaryValue } from '../../dictionary/translateDictionaryValue';
+import {
+  TrainingDetailsView,
+  formatDuration,
+  toTrainingDetailsView,
+} from './training-detail.view-model';
 
 @UntilDestroy()
 @Component({
@@ -35,6 +39,7 @@ export class TrainingDetailPageComponent implements OnInit {
   creators: CreatorDetails[] = [];
   type = DICTIONARY_TYPE_FOR_PIPE;
   providersNames = '';
+  view?: TrainingDetailsView;
 
   constructor(
     private trainingsService: TrainingsService,
@@ -59,6 +64,7 @@ export class TrainingDetailPageComponent implements OnInit {
         }
         this.myTraining = { ...item } as ITraining;
         this.creators = this.parseCreators(item.creators);
+        this.view = toTrainingDetailsView(this.myTraining);
         this.training = trainingsAdapter.adapter(item);
         this.originUrl = this.myTraining.url ? this.myTraining.url[0] : '';
         this.keywords = item.keywords;
@@ -114,84 +120,25 @@ export class TrainingDetailPageComponent implements OnInit {
     this.currentTab = id;
   }
 
-  getIcon(): string {
-    const value = this.myTraining?.scientific_domains
-      ? this.myTraining.scientific_domains[0]
-      : '-';
-
-    if (value.toLowerCase().indexOf('generic') !== -1) {
-      return 'ico_interdisciplinary';
-    }
-
-    if (value.toLowerCase().indexOf('engineering') !== -1) {
-      return 'ico_engineering';
-    }
-
-    if (value.toLowerCase().indexOf('humanities') !== -1) {
-      return 'ico_humanities';
-    }
-
-    if (value.toLowerCase().indexOf('agricultural') !== -1) {
-      return 'ico_agricultural';
-    }
-
-    if (value.toLowerCase().indexOf('medical') !== -1) {
-      return 'ico_medical';
-    }
-
-    if (value.toLowerCase().indexOf('social') !== -1) {
-      return 'ico_social';
-    }
-
-    return 'ico_other';
-  }
-
-  getCategory(): string {
-    const value = this.myTraining?.scientific_domains
-      ? translateDictionaryValue(
-          this.type.TRAINING_DOMAIN,
-          this.myTraining.scientific_domains[0].toString()
-        )
-      : '-';
-    return value.toString();
-  }
-
   getSubstring(str: string): string {
     const index = str.indexOf('>');
     return str.substring(index + 1);
   }
 
+  get hasRightPanelLinks(): boolean {
+    return (
+      !!this.view &&
+      (this.view.publicContact.length > 0 ||
+        this.view.url.length > 1 ||
+        this.view.eoscRelatedServices.length > 0)
+    );
+  }
+
+  relatedServiceQueryParams(pid: string): { [key: string]: string } {
+    return { q: `"${pid}"` };
+  }
+
   formatDuration(seconds: number | null | undefined): string {
-    if (!seconds || seconds <= 0) {
-      return '-';
-    }
-
-    const days = Math.floor(seconds / (24 * 60 * 60));
-    seconds %= 24 * 60 * 60;
-
-    const hours = Math.floor(seconds / (60 * 60));
-    seconds %= 60 * 60;
-
-    const minutes = Math.floor(seconds / 60);
-
-    const parts: string[] = [];
-
-    if (days > 0) {
-      parts.push(`${days} day${days !== 1 ? 's' : ''}`);
-    }
-
-    if (hours > 0) {
-      parts.push(`${hours} hour${hours !== 1 ? 's' : ''}`);
-    }
-
-    if (minutes > 0) {
-      parts.push(`${minutes} minute${minutes !== 1 ? 's' : ''}`);
-    }
-
-    if (parts.length === 0) {
-      parts.push('0 minutes');
-    }
-
-    return parts.join(', ');
+    return formatDuration(seconds) || '-';
   }
 }

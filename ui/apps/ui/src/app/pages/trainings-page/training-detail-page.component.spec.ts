@@ -131,4 +131,35 @@ describe('TrainingDetailPageComponent', () => {
       expect(fixture.nativeElement.querySelector('.contact-panel')).toBeNull();
     }
   );
+
+  it('renders the resource URL button and extra URLs in the side panel', () => {
+    trainingsService.get$.mockReturnValue(
+      of({
+        ...training,
+        url: ['https://example.org/training', 'https://example.org/mirror'],
+      })
+    );
+
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector(
+      '.linked-resource'
+    ) as HTMLAnchorElement;
+    expect(button.getAttribute('href')).toBe('https://example.org/training');
+    expect(button.textContent?.trim()).toBe('Visit the Training Resource');
+
+    const extraUrls = fixture.nativeElement.querySelectorAll(
+      '.right-panel-links .website_url a'
+    );
+    expect(extraUrls).toHaveLength(1);
+    expect(extraUrls[0].getAttribute('href')).toBe(
+      'https://example.org/mirror'
+    );
+  });
+
+  it('does not render the resource URL button without a URL', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.linked-resource')).toBeNull();
+  });
 });

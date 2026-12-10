@@ -1,232 +1,331 @@
-<div class="training-detail-container">
-  <div xmlns="http://www.w3.org/1999/html">
-    <ess-back-to-search-bar></ess-back-to-search-bar>
-    <div class="container-xxl mb-5">
-      <div *ngIf="myTraining !== undefined">
-        <div class="ig-about-wrapper">
-          <div class="container-xxl">
-            <div class="about row">
-              <div class="ig-logo-container col-md-2 col-12">
-                <img [src]="'./assets/training.png'" alt="" />
-              </div>
-              <div class="ig-title-container about-content-title col-md-7 col-12">
-                <p class="ig-about-title" i18n>
-                  {{ myTraining.title ?? '-' }}
-                </p>
+<ess-back-to-search-bar></ess-back-to-search-bar>
+<div class="training-detail-container container-xxl" *ngIf="view">
+  <!--
+    Layout based on the adapter detail page (#2060).
+    All values come from `view` (TrainingDetailsView, v6 TrainingResource
+    profile). Missing backend fields are filled with mocks in
+    training-detail.view-model.ts (TRAINING_DETAILS_MOCK).
+  -->
+  <div class="row description-header">
+    <div class="col-md-9">
+      <div class="d-flex align-items-start mb-4">
+        <div class="description-placeholder">
+          <img src="assets/training.png" alt="" class="img-fluid" />
+        </div>
 
-                <p class="ig-about-subtitle" *ngIf="myTraining.resource_organisation" i18n>
-                  Resource organization: {{ myTraining.resource_organisation }}
-                </p>
-                <p class="ig-about-subtitle" *ngIf="providersNames" i18n>
-                  Provider: {{ providersNames }}
-                </p>
-                <p class="ig-about-subtitle" *ngIf="myTraining.node" i18n>
-                  EOSC Node: {{ myTraining.node }}
-                </p>
+        <div class="description-details">
+          <h2 class="font-weight-bolder mb-3">{{ view.name || '-' }}</h2>
+
+          <div class="date-info d-flex flex-wrap mb-2">
+            <div *ngFor="let altPid of view.alternativePIDs" class="doi me-4">
+              {{ altPid.pidSchema || 'PID' }}: {{ altPid.pid }}
+            </div>
+            <div *ngIf="view.publishingDate">
+              Published: {{ view.publishingDate | date: 'yyyy-MM-dd' }}
+            </div>
+          </div>
+
+          <div class="resource-row row mb-2">
+            <span class="pin-value resource-type">Training</span>
+            <span *ngIf="view.accessRights" class="pin-value access-rights">
+              {{ view.accessRights | titlecase }} access
+            </span>
+          </div>
+
+          <dl *ngIf="view.nodePID" class="mb-1 d-flex">
+            <dt>Node:</dt>
+            <dd>
+              <a
+                href="search/all_collection?q=*&fq=node:(&quot;{{
+                  view.nodePID
+                }}&quot;)"
+                >{{ view.nodePID }}</a
+              >
+            </dd>
+          </dl>
+
+          <dl *ngIf="view.resourceOwner" class="mb-1 d-flex">
+            <dt>Resource owner:</dt>
+            <dd>{{ view.resourceOwner }}</dd>
+          </dl>
+
+          <dl *ngIf="view.providers.length" class="mb-1 d-flex">
+            <dt>Provider{{ view.providers.length === 1 ? '' : 's' }}:</dt>
+            <dd>{{ view.providers.join(', ') }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3"></div>
+  </div>
+
+  <div class="row description-body">
+    <div class="col-md-9">
+      <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+          <span class="nav-link active">About</span>
+        </li>
+      </ul>
+
+      <div class="description-content mb-4">
+        <span [innerHTML]="view.description || '-'"></span>
+      </div>
+
+      <div
+        class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4 description-blocks"
+      >
+        <!-- Learning details -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-version.svg" alt="" />
+                </div>
+                <h6 class="mb-0">Learning details</h6>
               </div>
+              <ul class="list-unstyled small mb-0">
+                <li><strong>Expertise level</strong></li>
+                <li *ngFor="let level of view.expertiseLevel">{{ level }}</li>
+                <li *ngIf="!view.expertiseLevel.length">-</li>
+
+                <li class="mt-2"><strong>Duration</strong></li>
+                <li *ngFor="let d of view.duration">{{ d }}</li>
+                <li *ngIf="!view.duration.length">-</li>
+
+                <li class="mt-2"><strong>Qualification</strong></li>
+                <li *ngFor="let q of view.qualifications">
+                  {{ q | filterPipe: type.TRAINING_QUALIFICATIONS }}
+                </li>
+                <li *ngIf="!view.qualifications.length">-</li>
+              </ul>
             </div>
           </div>
         </div>
 
-        <div class="ig-middle-wrapper mt-4">
-          <div class="row">
-            <div class="ig-left-col-desc col-md-9 col-12">
-              <div class="details-box">
-                <div class="ig-header">
-                  <img [src]="'./assets/about.svg'" alt="About" />
-                  <p>About</p>
+        <!-- Resource types -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-book.svg" alt="" />
                 </div>
-                <div class="ig-content-inner">
-                  <span [innerHTML]="myTraining.description ?? '-'"></span>
-                </div>
+                <h6 class="mb-0">Resource type</h6>
               </div>
+              <ul class="list-unstyled small mb-0">
+                <li><strong>Learning resource type</strong></li>
+                <li *ngFor="let t of view.learningResourceTypes">{{ t }}</li>
+                <li *ngIf="!view.learningResourceTypes.length">-</li>
 
-              <div class="details-box">
-                <div class="ig-header">
-                  <img [src]="'./assets/target.svg'" alt="Learning Details" />
-                  <p>Learning Details</p>
-                </div>
-
-                <div class="ig-content-inner row">
-                  <div class="col-6">
-                    <p class="section" i18n>
-                      Expertise Level<br />
-                      <span *ngIf="!myTraining.level_of_expertise" class="section-description" > -</span>
-                      <span class="section-description">{{
-                        myTraining.level_of_expertise
-                      }}</span>
-                    </p>
-                    <p class="section" i18n>
-                      Qualification<br />
-                      <span *ngIf="!myTraining.qualification" class="section-description" > -</span>
-                      <span class="section-description">{{
-                        myTraining.qualification
-                          | filterPipe: type.TRAINING_QUALIFICATIONS
-                      }}</span>
-                    </p>
-                    <p class="section" i18n>
-                      Content Resource Type<br />
-                      <span *ngIf="!myTraining.content_type" class="section-description" > -</span>
-                      <ng-container
-                        *ngFor="let resource of myTraining.content_type"
-                      >
-
-                        <span class="section-description">{{ resource }}</span
-                        ><br />
-                      </ng-container>
-                    </p>
-                  </div>
-                  <div class="col-6">
-                    <p class="section" i18n>
-                      Duration<br />
-                      <span class="section-description">
-                        {{ formatDuration(myTraining.duration) }}
-                      </span>
-                    </p>
-                    <p class="section" i18n>
-                      Learning Resource Type<br />
-                      <span *ngIf="!myTraining.resource_type" class="section-description" > -</span>
-                      <ng-container
-                        *ngFor="let resource of myTraining.resource_type"
-                      >
-                        <span class="section-description">{{ resource }}</span
-                        ><br />
-                      </ng-container>
-                    </p>
-                    <p class="section" i18n>
-                      Learning Outcome(s)<br />
-                      <span *ngIf="!myTraining.learning_outcomes" class="section-description" > -</span>
-                      <ng-container
-                        *ngFor="let learn of myTraining.learning_outcomes"
-                      >
-                        <span class="section-description">{{ learn }}</span
-                        ><br />
-                      </ng-container>
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div
-                class="keywords-container"
-                *ngIf="myTraining.keywords && myTraining.keywords.length > 0"
-              >
-                <p>
-                  Keywords:
-                  <ng-container *ngFor="let key of myTraining.keywords">
-                    <a
-                      [routerLink]="['/search/all']"
-                      [queryParams]="keywordQueryParam(key)"
-                      ><span class="key">{{ key }}</span></a
-                    >
-                  </ng-container>
-                </p>
-              </div>
+                <li class="mt-2"><strong>Content resource type</strong></li>
+                <li *ngFor="let t of view.contentResourceTypes">{{ t }}</li>
+                <li *ngIf="!view.contentResourceTypes.length">-</li>
+              </ul>
             </div>
-            <div class="ig-right-col-desc col-md-3 col-12">
-              <a href="{{originUrl}}" class="source-url" *ngIf="originUrl">
-                <img src="assets/icon-bolt.svg" alt="Source url" />
-                Visit the Training Resource
-              </a>
-              <div class="details-box">
-                <div class="ig-header">
-                  <img [src]="'./assets/light.svg'" alt="Basic Details" />
-                  <p>Basic Details</p>
-                </div>
-                <div class="ig-content-inner">
-                  <p class="section" i18n *ngIf="myTraining.publication_date">
-                    Version Date<br /><span class="section-description">{{
-                      myTraining.publication_date | transformDatePipe
-                    }}</span>
-                  </p>
-                  <p class="section" i18n *ngIf="myTraining.license">
-                    License<br /><span class="section-description">{{
-                      myTraining.license
-                    }}</span>
-                  </p>
-                  <p class="section" i18n *ngIf="myTraining.url_type">
-                    Resource URL type<br /><span class="section-description">{{
-                      myTraining.url_type | filterPipe: 'url_type'
-                    }}</span>
-                  </p>
-                  <p class="section mb-2" i18n *ngIf="myTraining.scientific_domains">Scientific Categorisation</p>
-                  <div class="category-box">
-                    <div class="category-icon ico">
-                      <span class="helper"></span>
-                      <img [src]="'./assets/' + getIcon() + '.png'" alt="" />
-                    </div>
-                    <div class="category-name" i18n>
-                      {{ getCategory() }}
-                    </div>
-                  </div>
+          </div>
+        </div>
 
-                  <p class="section mb-2" i18n>Language</p>
-                  <ul class="details-list">
-                    <ng-container *ngFor="let language of myTraining.language">
-                      <li>{{ language }}</li>
-                    </ng-container>
-                  </ul>
-
-                  <p class="section mb-2" i18n *ngIf="myTraining.target_group">Target group</p>
-                  <ul class="details-list">
-                    <ng-container
-                      *ngFor="let target of myTraining.target_group"
-                    >
-                      <li>
-                        {{ target | filterPipe: type.TRAINING_TARGET_GROUP }}
-                      </li>
-                    </ng-container>
-                  </ul>
+        <!-- License & access -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-balance.svg" alt="" />
                 </div>
+                <h6 class="mb-0">License & access</h6>
               </div>
-              <div
-                class="contact-panel mb-5"
-                *ngIf="creators.length"
-              >
-                <div class="card-title">
-                  <div class="card-title-icon">
-                    <img
-                      src="assets/icon-creators-black.svg"
-                      alt="Creators"
-                    />
-                  </div>
-                  <h6 class="card-title">
-                    Creator{{
-                      creators.length === 1 ? '' : 's'
-                    }}
-                  </h6>
-                </div>
-                <div class="card-body">
-                  <ng-container
-                    *ngFor="
-                      let creator of creators;
-                      last as isLast
-                    "
+              <ul class="list-unstyled small mb-0">
+                <li><strong>License</strong></li>
+                <li *ngIf="view.license?.licenseURL; else licenseText">
+                  <a
+                    [href]="view.license?.licenseURL"
+                    target="_blank"
+                    rel="noopener"
                   >
-                    <dl>
-                      <dt>Name</dt>
-                      <dd>{{ creator.name }}</dd>
-                    </dl>
-                    <dl *ngIf="creator.identifiers?.length">
-                      <dt>PID</dt>
-                      <dd *ngFor="let identifier of creator.identifiers">
-                        {{ identifier }}
-                      </dd>
-                    </dl>
-                    <dl *ngIf="creator.affiliations?.length">
-                      <dt>Affiliation</dt>
-                      <dd *ngFor="let affiliation of creator.affiliations">
-                        {{ affiliation }}
-                      </dd>
-                    </dl>
-                    <hr *ngIf="!isLast" />
-                  </ng-container>
+                    {{ view.license?.licenseName || view.license?.licenseURL }}
+                  </a>
+                </li>
+                <ng-template #licenseText>
+                  <li>{{ view.license?.licenseName || '-' }}</li>
+                </ng-template>
+
+                <li class="mt-2"><strong>Access rights</strong></li>
+                <li>{{ (view.accessRights | titlecase) || '-' }}</li>
+
+                <li class="mt-2"><strong>Version date</strong></li>
+                <li>
+                  {{
+                    view.versionDate
+                      ? (view.versionDate | date: 'yyyy-MM-dd')
+                      : '-'
+                  }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audience & language -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-creators-black.svg" alt="" />
                 </div>
+                <h6 class="mb-0">Audience & language</h6>
               </div>
+              <ul class="list-unstyled small mb-0">
+                <li><strong>Target group</strong></li>
+                <li *ngFor="let target of view.targetGroups">
+                  {{ target | filterPipe: type.TRAINING_TARGET_GROUP }}
+                </li>
+                <li *ngIf="!view.targetGroups.length">-</li>
+
+                <li class="mt-2"><strong>Language</strong></li>
+                <li *ngFor="let language of view.languages">{{ language }}</li>
+                <li *ngIf="!view.languages.length">-</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scientific domain -->
+        <div class="col">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-dns.svg" alt="" />
+                </div>
+                <h6 class="mb-0">Scientific domain</h6>
+              </div>
+              <ul class="list-unstyled small mb-0">
+                <ng-container
+                  *ngFor="
+                    let domain of view.scientificDomains;
+                    first as isFirst
+                  "
+                >
+                  <li [class.mt-2]="!isFirst">
+                    <strong>{{ domain.scientificDomain }}</strong>
+                  </li>
+                  <li *ngIf="domain.scientificSubdomain">
+                    {{ domain.scientificSubdomain }}
+                  </li>
+                </ng-container>
+                <li *ngIf="!view.scientificDomains.length">-</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Learning outcomes -->
+        <div class="col" *ngIf="view.learningOutcomes.length">
+          <div class="card">
+            <div class="card-body">
+              <div class="card-title d-flex align-items-center gap-2">
+                <div class="card-title-icon">
+                  <img src="assets/icon-shield.svg" alt="" />
+                </div>
+                <h6 class="mb-0">Learning outcomes</h6>
+              </div>
+              <ul class="small mb-0 outcomes-list">
+                <li *ngFor="let outcome of view.learningOutcomes">
+                  {{ outcome }}
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
+
+      <div class="keywords-container mb-5" *ngIf="view.keywords.length">
+        <span class="keywords-label">Keywords:</span>
+        <a
+          *ngFor="let key of view.keywords"
+          class="keyword"
+          [routerLink]="['/search/all']"
+          [queryParams]="keywordQueryParam(key)"
+          >{{ key }}</a
+        >
+      </div>
+    </div>
+
+    <div class="col-md-3 pt-5">
+      <a
+        *ngIf="view.url[0] as resourceUrl"
+        [href]="resourceUrl"
+        target="_blank"
+        rel="noopener"
+        class="linked-resource source-url"
+      >
+        <img src="assets/icon-bolt.svg" alt="" />
+        Visit the Training Resource
+      </a>
+
+      <div class="right-panel-links" *ngIf="hasRightPanelLinks">
+        <ul>
+          <li class="contact_url" *ngFor="let email of view.publicContact">
+            <a class="list-group-item" href="mailto:{{ email }}">Contact</a>
+          </li>
+          <li class="website_url" *ngFor="let extraUrl of view.url.slice(1)">
+            <a
+              class="list-group-item"
+              [href]="extraUrl"
+              target="_blank"
+              rel="noopener"
+              >Resource URL</a
+            >
+          </li>
+          <li
+            class="related_service"
+            *ngFor="let servicePid of view.eoscRelatedServices"
+          >
+            <a
+              class="list-group-item"
+              [routerLink]="['/search/all_collection']"
+              [queryParams]="relatedServiceQueryParams(servicePid)"
+              [title]="servicePid"
+              >Related service</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <div class="contact-panel mb-5" *ngIf="creators.length">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <img src="assets/icon-creators-black.svg" alt="Creators" />
+          </div>
+          <h6 class="card-title">
+            Creator{{ creators.length === 1 ? '' : 's' }}
+          </h6>
+        </div>
+        <div class="card-body">
+          <ng-container *ngFor="let creator of creators; last as isLast">
+            <dl>
+              <dt>Name</dt>
+              <dd>{{ creator.name }}</dd>
+            </dl>
+            <dl *ngIf="creator.identifiers?.length">
+              <dt>PID</dt>
+              <dd *ngFor="let identifier of creator.identifiers">
+                {{ identifier }}
+              </dd>
+            </dl>
+            <dl *ngIf="creator.affiliations?.length">
+              <dt>Affiliation</dt>
+              <dd *ngFor="let affiliation of creator.affiliations">
+                {{ affiliation }}
+              </dd>
+            </dl>
+            <hr *ngIf="!isLast" />
+          </ng-container>
+        </div>
+      </div>
     </div>
   </div>
-  <!-- <ess-feedback-panel class="feedback-panel"></ess-feedback-panel> -->
 </div>
