@@ -20,15 +20,16 @@ import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
   </div>`,
 })
 export class BackToSearchBarComponent implements OnInit {
-  return_path: string | undefined;
+  return_path = 'search/all_collection';
   parsedQueryParams: { [id: string]: string[] } = {};
 
   constructor(private route: ActivatedRoute) {}
   ngOnInit(): void {
     this.route.queryParams.pipe(untilDestroyed(this)).subscribe((params) => {
+      const searchParams = params['search_params'];
       this.parsedQueryParams = [
         ...new URLSearchParams(
-          decodeURIComponent(params['search_params'])
+          searchParams ? decodeURIComponent(searchParams) : ''
         ).entries(),
       ].reduce((pv: { [id: string]: string[] }, cv) => {
         if (pv[cv[0]] !== undefined) {
@@ -38,7 +39,7 @@ export class BackToSearchBarComponent implements OnInit {
         }
         return pv;
       }, {});
-      this.return_path = params['return_path'];
+      this.return_path = params['return_path'] || 'search/all_collection';
     });
   }
 }
